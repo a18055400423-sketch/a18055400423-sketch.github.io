@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>游戏买量文案 Prompt 生成器</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#fff;
+      --line:#e7eaf1;
+      --text:#111827;
+      --muted:#6b7280;
+      --soft:#f3f4f6;
+      --accent:#111827;
+      --accent-2:#2563eb;
+      --ok:#166534;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
+    .wrap{
+      max-width:1400px;
+      margin:0 auto;
+      padding:20px;
+    }
+    .hero,.card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:0 6px 24px rgba(15,23,42,.04);
+    }
+    .hero{
+      padding:24px;
+      margin-bottom:20px;
+    }
+    .hero h1{
+      margin:0 0 10px;
+      font-size:30px;
+      line-height:1.2;
+    }
+    .hero p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.8;
+      font-size:14px;
+      max-width:980px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      padding:8px 12px;
+      border-radius:999px;
+      background:var(--soft);
+      border:1px solid var(--line);
+      font-size:12px;
+      color:#374151;
+      margin-bottom:12px;
+    }
+    .layout{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:20px;
+    }
+    .stack{
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+    .card{
+      padding:20px;
+    }
+    .card h2{
+      margin:0 0 8px;
+      font-size:18px;
+    }
+    .sub{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.7;
+      margin-bottom:16px;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .full{grid-column:1 / -1;}
+    label{
+      font-size:13px;
+      font-weight:700;
+      color:#374151;
+    }
+    input, textarea, select{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px 14px;
+      background:#fff;
+      outline:none;
+      font-size:14px;
+      color:var(--text);
+    }
+    textarea{
+      min-height:96px;
+      resize:vertical;
+      line-height:1.7;
+    }
+    input:focus, textarea:focus, select:focus{
+      border-color:#9ca3af;
+      box-shadow:0 0 0 3px rgba(17,24,39,.06);
+    }
+    .element-box{
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:14px;
+      background:#fbfcfe;
+    }
+    .element-title{
+      font-size:13px;
+      font-weight:800;
+      color:#1f2937;
+      margin-bottom:10px;
+    }
+    .element-grid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:16px;
+    }
+    button{
+      border:0;
+      border-radius:16px;
+      padding:12px 16px;
+      cursor:pointer;
+      font-size:14px;
+      font-weight:700;
+    }
+    .primary{
+      background:var(--accent);
+      color:#fff;
+    }
+    .secondary{
+      background:#fff;
+      border:1px solid var(--line);
+      color:#374151;
+    }
+    .blue{
+      background:var(--accent-2);
+      color:#fff;
+    }
+    .note{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.7;
+    }
+    .status{
+      display:none;
+      margin-top:14px;
+      padding:12px 14px;
+      border-radius:14px;
+      font-size:13px;
+      line-height:1.6;
+      background:#ecfdf5;
+      border:1px solid #bbf7d0;
+      color:var(--ok);
+    }
+    .status.show{display:block}
+    .soft-box{
+      border:1px solid var(--line);
+      border-radius:18px;
+      background:var(--soft);
+      padding:14px;
+    }
+    pre{
+      margin:0;
+      white-space:pre-wrap;
+      word-break:break-word;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      font-size:12px;
+      line-height:1.75;
+      color:#374151;
+    }
+    .result-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .chip{
+      display:inline-flex;
+      padding:7px 10px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:#fff;
+      font-size:12px;
+      color:#374151;
+    }
+    .preview-list{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:12px;
+    }
+    .preview-item{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:12px 14px;
+      background:#fff;
+    }
+    .preview-item b{
+      display:block;
+      margin-bottom:6px;
+      font-size:13px;
+    }
+    .footer-space{height:12px}
+    @media (max-width:1100px){
+      .layout{grid-template-columns:1fr}
+    }
+    @media (max-width:768px){
+      .grid{grid-template-columns:1fr}
+      .wrap{padding:14px}
+      .hero h1{font-size:25px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge">单文件 HTML · 本地打开即用 · 只生成 Prompt</div>
+      <h1>游戏买量文案 Prompt 生成器</h1>
+      <p>
+        这个版本只做一件事：把你填写的元素、元素示例文案、主要卖点和参考模板，自动整理成一段可以直接贴给 GPT 的 Prompt。
+        不接 API，不生成脚本，不做数据库。你只需要双击打开文件，填内容，复制 Prompt 去用。
+      </p>
+    </div>
+
+    <div class="layout">
+      <div class="stack">
+        <div class="card">
+          <h2>基础信息</h2>
+          <div class="sub">这部分是给 Prompt 定方向。保留丰富度，但都围绕“生成文案 Prompt”服务。</div>
+
+          <div class="grid">
+            <div class="field">
+              <label>项目 / 游戏名称</label>
+              <input id="projectName" value="末日生存SLG买量文案" />
+            </div>
+            <div class="field">
+              <label>投放平台</label>
+              <input id="platform" value="抖音信息流" />
+            </div>
+            <div class="field">
+              <label>目标受众</label>
+              <input id="audience" value="25-40岁男性，偏策略、生存、数值成长用户" />
+            </div>
+            <div class="field">
+              <label>文案语气</label>
+              <input id="tone" value="强冲突、口语化、节奏快、有压迫感" />
+            </div>
+            <div class="field">
+              <label>文案类型</label>
+              <select id="copyType">
+                <option>买量短文案</option>
+                <option>开头钩子文案</option>
+                <option>口播文案</option>
+                <option>信息流主文案</option>
+                <option>评论区种草文案</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>输出条数</label>
+              <select id="count">
+                <option>5条</option>
+                <option selected>10条</option>
+                <option>15条</option>
+                <option>20条</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>文案主要想打的卖点</label>
+              <textarea id="coreSellingPoint">末日危机感强、基地成长反差明显、前期反馈快、联盟集结的爽感强。</textarea>
+            </div>
+            <div class="field full">
+              <label>示例文案模板</label>
+              <textarea id="template">请参考这种表达方式，但不要照抄：
+1）“基地都快没了，我就靠这3步翻盘。”
+2）“别人开局被打退游，我拿最烂的号硬生生打回来了。”
+3）“你以为我要被围死？我同盟的人已经全到了。”</textarea>
+            </div>
+            <div class="field full">
+              <label>额外要求</label>
+              <textarea id="extraReq">避免空话套话；每条文案尽量短促有力；优先前3秒能抓人的表达；不要虚构收益或夸大福利。</textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>要融入的元素</h2>
+          <div class="sub">至少 4 个元素格子。每个元素都可以写“元素名称 + 这个元素的示例文案/表达方式”。</div>
+
+          <div class="grid">
+            <div class="field full">
+              <div class="element-box">
+                <div class="element-title">元素 1</div>
+                <div class="element-grid">
+                  <input id="element1Name" value="尸潮压境" placeholder="元素名称，例如：尸潮压境" />
+                  <textarea id="element1Example" placeholder="这个元素对应的示例文案">“警报刚响完，尸潮已经冲到我家门口了。”</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <div class="element-box">
+                <div class="element-title">元素 2</div>
+                <div class="element-grid">
+                  <input id="element2Name" value="基地升级反差" placeholder="元素名称，例如：基地升级反差" />
+                  <textarea id="element2Example" placeholder="这个元素对应的示例文案">“前一秒还是破烂铁皮房，下一秒直接拉成完整堡垒。”</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <div class="element-box">
+                <div class="element-title">元素 3</div>
+                <div class="element-grid">
+                  <input id="element3Name" value="联盟支援" placeholder="元素名称，例如：联盟支援" />
+                  <textarea id="element3Example" placeholder="这个元素对应的示例文案">“我刚准备弃城，结果同盟车队一口气全压过来了。”</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <div class="element-box">
+                <div class="element-title">元素 4</div>
+                <div class="element-grid">
+                  <input id="element4Name" value="低资源翻盘" placeholder="元素名称，例如：低资源翻盘" />
+                  <textarea id="element4Example" placeholder="这个元素对应的示例文案">“别人觉得这号废了，我就靠最后一点资源把节奏抢回来了。”</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <div class="element-box">
+                <div class="element-title">元素 5（可选）</div>
+                <div class="element-grid">
+                  <input id="element5Name" placeholder="可选元素名称" />
+                  <textarea id="element5Example" placeholder="可选元素示例文案"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="field full">
+              <div class="element-box">
+                <div class="element-title">元素 6（可选）</div>
+                <div class="element-grid">
+                  <input id="element6Name" placeholder="可选元素名称" />
+                  <textarea id="element6Example" placeholder="可选元素示例文案"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="generateBtn">生成 Prompt</button>
+            <button class="blue" id="copyBtn">复制 Prompt</button>
+            <button class="secondary" id="resetBtn">重置默认值</button>
+          </div>
+
+          <div class="note">
+            使用方式：填完后点“生成 Prompt”，再点“复制 Prompt”，把结果直接贴给 GPT 即可。
+          </div>
+          <div class="status" id="status">已复制到剪贴板。</div>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>输入摘要预览</h2>
+          <div class="sub">帮助你快速确认这次 Prompt 的构成是否完整。</div>
+          <div class="result-meta">
+            <div class="chip" id="metaType">文案类型：买量短文案</div>
+            <div class="chip" id="metaCount">输出条数：10条</div>
+            <div class="chip" id="metaPlatform">平台：抖音信息流</div>
+          </div>
+          <div class="preview-list" id="previewList"></div>
+        </div>
+
+        <div class="card">
+          <h2>最终 Prompt</h2>
+          <div class="sub">这段就是最终给 GPT 的内容，已经自动整理成更容易出结果的格式。</div>
+          <div class="soft-box">
+            <pre id="finalPrompt">点击“生成 Prompt”后，这里会出现最终可复制的 Prompt。</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer-space"></div>
+  </div>
+
+  <script>
+    const defaults = {
+      projectName: "末日生存SLG买量文案",
+      platform: "抖音信息流",
+      audience: "25-40岁男性，偏策略、生存、数值成长用户",
+      tone: "强冲突、口语化、节奏快、有压迫感",
+      copyType: "买量短文案",
+      count: "10条",
+      coreSellingPoint: "末日危机感强、基地成长反差明显、前期反馈快、联盟集结的爽感强。",
+      template: "请参考这种表达方式，但不要照抄：\n1）“基地都快没了，我就靠这3步翻盘。”\n2）“别人开局被打退游，我拿最烂的号硬生生打回来了。”\n3）“你以为我要被围死？我同盟的人已经全到了。”",
+      extraReq: "避免空话套话；每条文案尽量短促有力；优先前3秒能抓人的表达；不要虚构收益或夸大福利。",
+      element1Name: "尸潮压境",
+      element1Example: "“警报刚响完，尸潮已经冲到我家门口了。”",
+      element2Name: "基地升级反差",
+      element2Example: "“前一秒还是破烂铁皮房，下一秒直接拉成完整堡垒。”",
+      element3Name: "联盟支援",
+      element3Example: "“我刚准备弃城，结果同盟车队一口气全压过来了。”",
+      element4Name: "低资源翻盘",
+      element4Example: "“别人觉得这号废了，我就靠最后一点资源把节奏抢回来了。”",
+      element5Name: "",
+      element5Example: "",
+      element6Name: "",
+      element6Example: ""
+    };
+
+    const ids = Object.keys(defaults);
+    const $ = id => document.getElementById(id);
+
+    function fillDefaults(){
+      ids.forEach(id => {
+        if ($(id).tagName === 'SELECT') {
+          $(id).value = defaults[id];
+        } else {
+          $(id).value = defaults[id];
+        }
+      });
+      renderPreview();
+      $("finalPrompt").textContent = "点击“生成 Prompt”后，这里会出现最终可复制的 Prompt。";
+      hideStatus();
+    }
+
+    function hideStatus(){
+      $("status").classList.remove("show");
+    }
+
+    function showStatus(text){
+      $("status").textContent = text;
+      $("status").classList.add("show");
+      setTimeout(() => $("status").classList.remove("show"), 1800);
+    }
+
+    function getForm(){
+      const form = {};
+      ids.forEach(id => form[id] = $(id).value.trim());
+      return form;
+    }
+
+    function getElements(form){
+      const arr = [];
+      for(let i=1;i<=6;i++){
+        const name = form[`element${i}Name`];
+        const example = form[`element${i}Example`];
+        if(name || example){
+          arr.push({ name, example });
+        }
+      }
+      return arr;
+    }
+
+    function renderPreview(){
+      const form = getForm();
+      const els = getElements(form);
+      $("metaType").textContent = "文案类型：" + form.copyType;
+      $("metaCount").textContent = "输出条数：" + form.count;
+      $("metaPlatform").textContent = "平台：" + form.platform;
+
+      const preview = [];
+      preview.push({title:"项目 / 游戏", value:form.projectName});
+      preview.push({title:"核心卖点", value:form.coreSellingPoint});
+      preview.push({title:"目标受众", value:form.audience});
+      preview.push({title:"语气", value:form.tone});
+      preview.push({title:"额外要求", value:form.extraReq});
+      preview.push({title:"元素数量", value:`${els.length} 个`});
+
+      const host = $("previewList");
+      host.innerHTML = "";
+      preview.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "preview-item";
+        div.innerHTML = `<b>${escapeHtml(item.title)}</b><div>${escapeHtml(item.value || "未填写")}</div>`;
+        host.appendChild(div);
+      });
+
+      els.forEach((el, idx) => {
+        const div = document.createElement("div");
+        div.className = "preview-item";
+        div.innerHTML = `<b>元素 ${idx+1}：${escapeHtml(el.name || "未命名元素")}</b><div>${escapeHtml(el.example || "未填写示例文案")}</div>`;
+        host.appendChild(div);
+      });
+    }
+
+    function escapeHtml(str){
+      return String(str || "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;");
+    }
+
+    function buildPrompt(form){
+      const elements = getElements(form);
+
+      const elementText = elements.map((el, idx) => {
+        return `${idx + 1}. 元素名称：${el.name || "未命名"}\n   元素示例文案：${el.example || "无"}`;
+      }).join("\n");
+
+      return `你是一个擅长游戏买量文案创作的资深文案策划。
+请基于我提供的信息，生成 ${form.count}${form.copyType}。
+
+请严格理解并执行以下要求：
+1. 文案核心任务是放大这个主要卖点：${form.coreSellingPoint}
+2. 文案需要融入我提供的元素，不要只机械堆砌，要自然转化成有吸引力的表达。
+3. 请重点参考我提供的“元素示例文案”和“示例文案模板”的表达感觉，但不要照抄原句。
+4. 文案语气要求：${form.tone}
+5. 目标受众：${form.audience}
+6. 投放平台：${form.platform}
+7. 额外要求：${form.extraReq}
+
+以下是必须尽量融入的元素及示例表达：
+${elementText}
+
+以下是我给你的示例文案模板，请参考它的节奏、冲突感、表达方式和句式长短：
+${form.template}
+
+输出要求：
+- 直接输出 ${form.count}${form.copyType}
+- 每条单独编号
+- 每条都要围绕主要卖点展开
+- 每条都尽量吸收上述元素
+- 不要解释你的思路
+- 不要复述我的要求
+- 直接给最终文案结果`;
+    }
+
+    function generatePrompt(){
+      const form = getForm();
+      renderPreview();
+      const prompt = buildPrompt(form);
+      $("finalPrompt").textContent = prompt;
+      hideStatus();
+    }
+
+    async function copyPrompt(){
+      const text = $("finalPrompt").textContent;
+      if(!text || text.includes("点击“生成 Prompt”后")){
+        showStatus("请先生成 Prompt。");
+        return;
+      }
+      try{
+        await navigator.clipboard.writeText(text);
+        showStatus("已复制 Prompt。");
+      }catch(err){
+        showStatus("复制失败，请手动复制。");
+      }
+    }
+
+    $("generateBtn").addEventListener("click", generatePrompt);
+    $("copyBtn").addEventListener("click", copyPrompt);
+    $("resetBtn").addEventListener("click", fillDefaults);
+
+    ids.forEach(id => {
+      $(id).addEventListener("input", renderPreview);
+      $(id).addEventListener("change", renderPreview);
+    });
+
+    fillDefaults();
+  </script>
+</body>
+</html>
